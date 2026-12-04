@@ -45,6 +45,14 @@ MUTATIONS = [
     ('M10 the send reservation does not take the write lock first', PR + 'wallet-ops.ts',
      "    return { op: getOp(db, id)!, replay: false }\n  }).immediate()\n}\n\n/** Reserve a receive or open", "    return { op: getOp(db, id)!, replay: false }\n  })()\n}\n\n/** Reserve a receive or open",
      ['10-two-process-race']),
+    ('M11 a pass whose operations failed still reports ok', PR + 'nano-lifecycle-startup.ts',
+     "      if (!error && failed.length) error = failed[0].detail ?? 'operation error'\n", '\n',
+     ['08-node-outage-during-publish']),
+    ('M12 a committed attempt with no recorded outcome is never sent again', PR + 'nano-publish.ts',
+     "    if (flagged) return { refused: 'publish_hash_mismatch_recorded', cancelled: false }\n",
+     "    if (flagged) return { refused: 'publish_hash_mismatch_recorded', cancelled: false }\n"
+     "    if (db.prepare(`SELECT 1 FROM wallet_op_attempts WHERE op_id = ? AND outcome IS NULL`).get(row.id)) return { refused: 'attempt_outcome_unknown', cancelled: false }\n",
+     ['09-crash-before-publish']),
 ]
 
 # Scenarios too slow to rerun for every planted fault. A mutation that names one of them in its

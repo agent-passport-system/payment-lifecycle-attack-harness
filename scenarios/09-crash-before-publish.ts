@@ -46,7 +46,8 @@ const s: Scenario = {
         w.clock.advance(LEASE_MS + 1)
         await w.tick()
         const recovered = { op: w.op(id), att: attempts(w, id), onNode: !!w.ledger.s.blocks[w.op(id).block_hash!] }
-        w.ledger.confirm(recovered.op.block_hash!)
+        // A block the node never received cannot be confirmed; c-sends-the-stored-block reports that.
+        if (recovered.onNode) w.ledger.confirm(recovered.op.block_hash!)
         w.clock.advance(1_000)
         await w.tick()
         const final = w.op(id)
